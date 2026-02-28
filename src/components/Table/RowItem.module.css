@@ -1,0 +1,337 @@
+/* ═══════════════════════════════════════════════════
+   Floating Card — slim, elegant, compact
+   ═══════════════════════════════════════════════════ */
+
+.card {
+  background: var(--color-bg-surface);
+  border: none;
+  border-radius: var(--radius-md);
+  padding: 8px 14px;
+  box-shadow: var(--shadow-card);
+  transition:
+    transform var(--duration-standard) var(--ease-luxury),
+    box-shadow var(--duration-standard) var(--ease-standard);
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.card.dragging {
+  box-shadow: var(--shadow-lg);
+  transform: scale(1.01);
+  z-index: 10;
+}
+
+/* ── Top row: handle + input ── */
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.dragHandle {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  border: none;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2.5px;
+  cursor: grab;
+  user-select: none;
+  flex-shrink: 0;
+  transition: background var(--duration-micro) var(--ease-standard);
+}
+
+.dragHandle::before,
+.dragHandle::after {
+  content: "";
+  display: block;
+  width: 10px;
+  height: 1.5px;
+  border-radius: 1px;
+  background: var(--color-text-disabled);
+  transition: background var(--duration-micro) var(--ease-standard);
+}
+
+.dragHandle::before {
+  box-shadow: 0 4px 0 var(--color-text-disabled);
+}
+
+.dragHandle:hover {
+  background: var(--color-bg-hover);
+}
+
+.dragHandle:hover::before,
+.dragHandle:hover::after {
+  background: var(--color-primary);
+}
+
+.dragHandle:hover::before {
+  box-shadow: 0 4px 0 var(--color-primary);
+}
+
+.textInput {
+  flex: 1;
+  min-height: 28px;
+  padding: 2px 2px;
+  border-radius: 0;
+  border: none;
+  border-bottom: 1.5px solid transparent;
+  background: transparent;
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-tight);
+  color: var(--color-text);
+  transition: border-color var(--duration-standard) var(--ease-standard);
+}
+
+.textInput:focus-visible {
+  outline: none;
+  border-bottom-color: var(--color-primary);
+}
+
+.textInput::placeholder {
+  color: var(--color-text-disabled);
+  font-weight: var(--font-weight-normal);
+  font-style: italic;
+}
+
+/* ── Read-only text display ── */
+
+.textDisplay {
+  flex: 1;
+  min-height: 28px;
+  padding: 2px 2px;
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-tight);
+  color: var(--color-text);
+  display: flex;
+  align-items: center;
+}
+
+.textPlaceholder {
+  color: var(--color-text-disabled);
+  font-weight: var(--font-weight-normal);
+  font-style: italic;
+}
+
+/* ── Icon edit controls with hover tooltips ── */
+
+.editActions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+  margin-left: 4px;
+}
+
+.iconButton {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  transition:
+    background var(--duration-micro) var(--ease-standard),
+    color var(--duration-micro) var(--ease-standard);
+}
+
+.iconButton:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.iconSave {
+  color: var(--color-success);
+}
+
+.iconSave:hover {
+  background: var(--color-success-bg);
+}
+
+.iconCancel {
+  color: var(--color-text-secondary);
+}
+
+.iconCancel:hover {
+  background: var(--color-bg-hover);
+  color: var(--color-text);
+}
+
+/* ── Tooltip (cloud label) ── */
+
+.tooltip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 8px;
+  background: #2C2C2C;
+  color: #FFFFFF;
+  font-family: var(--font-family);
+  font-size: 12px;
+  font-weight: var(--font-weight-normal);
+  line-height: 1;
+  white-space: nowrap;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 180ms var(--ease-standard);
+}
+
+.iconButton:hover .tooltip {
+  opacity: 1;
+}
+
+/* ── Bottom row: badge + actions ── */
+
+.cardBottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin-top: 4px;
+  flex-wrap: wrap;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-full);
+  padding: 2px 8px;
+  font-size: 10px;
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  letter-spacing: 0.02em;
+}
+
+.badge_active {
+  background: var(--color-status-active-bg);
+  color: var(--color-status-active);
+}
+
+.badge_upcoming {
+  background: var(--color-status-upcoming-bg);
+  color: var(--color-status-upcoming);
+}
+
+.badge_expired {
+  background: var(--color-status-expired-bg);
+  color: var(--color-status-expired);
+}
+
+.badge_always {
+  background: var(--color-status-always-bg);
+  color: var(--color-status-always);
+}
+
+/* ── Actions ── */
+
+.cardActions {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+/* ── 3-dot menu ── */
+
+.menuWrapper {
+  position: relative;
+}
+
+.menuTrigger {
+  width: 26px;
+  height: 26px;
+  border-radius: 4px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-disabled);
+  letter-spacing: 1px;
+  transition:
+    background var(--duration-micro) var(--ease-standard),
+    color var(--duration-micro) var(--ease-standard);
+}
+
+.menuTrigger:hover {
+  background: var(--color-bg-hover);
+  color: var(--color-text-secondary);
+}
+
+.menuTrigger:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.menuDropdown {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  min-width: 120px;
+  background: var(--color-bg-surface);
+  border: none;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-dropdown);
+  z-index: 40;
+  padding: 3px 0;
+  animation: dropIn var(--duration-standard) var(--ease-entrance);
+}
+
+.menuItem {
+  width: 100%;
+  padding: 5px var(--space-md);
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: var(--font-size-xs);
+  text-align: left;
+  color: var(--color-text);
+  transition: background var(--duration-micro) var(--ease-standard);
+}
+
+.menuItem:hover {
+  background: var(--color-bg-hover);
+}
+
+.menuItem:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+.menuItemDanger {
+  color: var(--color-danger);
+}
+
+.menuItemDanger:hover {
+  background: var(--color-danger-bg);
+}
+
+@keyframes dropIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}

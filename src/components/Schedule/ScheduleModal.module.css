@@ -1,0 +1,143 @@
+/* ═══════════════════════════════════════════════════
+   Schedule Modal — compact, minimalist
+   ═══════════════════════════════════════════════════ */
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-sm) var(--space-sm);
+}
+
+.gridSpaced {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-sm) var(--space-sm);
+  margin-top: 4px;
+}
+
+.radioGroup {
+  display: flex;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.radioLabel {
+  display: flex;
+  gap: var(--space-xs);
+  align-items: center;
+  cursor: pointer;
+  font-size: var(--font-size-sm);
+  padding: 2px 0;
+}
+
+.radioLabel input[type="radio"],
+.radioLabel input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  accent-color: var(--color-primary);
+}
+
+.weekdaysSection {
+  margin-top: var(--space-sm);
+}
+
+.weekdaysGrid {
+  display: flex;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+.footer {
+  margin-top: var(--space-lg);
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-sm);
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.validationHint {
+  margin-bottom: var(--space-sm);
+  padding: 5px var(--space-sm);
+  background: var(--color-danger-bg);
+  border-radius: var(--radius-sm);
+  color: var(--color-danger);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+}
+
+.removeLink {
+  background: transparent;
+  border: none;
+  color: var(--color-danger);
+  cursor: pointer;
+  font-size: var(--font-size-xs);
+  font-family: inherit;
+  padding: 2px 4px;
+  margin-right: auto;
+  border-radius: var(--radius-sm);
+  transition:
+    background var(--duration-micro) var(--ease-standard),
+    opacity var(--duration-micro) var(--ease-standard);
+}
+
+.removeLink:hover {
+  background: var(--color-danger-bg);
+  opacity: 0.85;
+}
+
+.removeLink:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.monthlyHint {
+  margin-top: var(--space-xs);
+}
+
+/* ── Summary box ── */
+
+.summaryBox {
+  margin-top: var(--space-lg);
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-bg-hover);
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+/* ── Status pills ── */
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-full);
+  padding: 3px 10px;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+  flex-shrink: 0;
+  letter-spacing: 0.02em;
+}
+
+.statusActive {
+  background: var(--color-status-active-bg);
+  color: var(--color-status-active);
+}
+
+.statusUpcoming {
+  background: var(--color-status-upcoming-bg);
+  color: var(--color-status-upcoming);
+}
+
+.statusExpired {
+  background: var(--color-status-expired-bg);
+  color: var(--color-status-expired);
+}

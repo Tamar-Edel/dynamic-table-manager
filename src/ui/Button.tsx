@@ -1,18 +1,17 @@
 import type { ButtonHTMLAttributes } from "react";
+import styles from "./Button.module.css";
 
-/** המטרה: כפתור אחיד בכל האפליקציה */
-export function Button(props: ButtonHTMLAttributes<HTMLButtonElement>) {
+type ButtonVariant = "primary" | "secondary" | "ghost" | "accent";
+
+export function Button({
+  className,
+  variant = "secondary",
+  ...rest
+}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant }) {
   return (
     <button
-      {...props}
-      style={{
-        padding: "8px 12px",
-        borderRadius: 10,
-        border: "1px solid #ddd",
-        background: "#fff",
-        cursor: "pointer",
-        fontWeight: 600,
-      }}
+      className={`${styles.btn} ${styles[variant]}${className ? ` ${className}` : ""}`}
+      {...rest}
     />
   );
 }

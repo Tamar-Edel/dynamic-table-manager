@@ -1,17 +1,13 @@
+// רכיב UI גנרי לשדות קלט מעוצבים עם תמיכה במאפייני input רגילים.
 import type { InputHTMLAttributes } from "react";
+import s from "./Input.module.css";
 
-/** המטרה: אינפוט אחיד */
-export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
+// Input מספק מראה אחיד לכל שדות הטופס באפליקציה.
+export function Input({ className, ...rest }: InputHTMLAttributes<HTMLInputElement>) {
   return (
     <input
-      {...props}
-      style={{
-        padding: "8px 10px",
-        borderRadius: 10,
-        border: "1px solid #ddd",
-        width: props.style?.width ?? "100%",
-        ...props.style,
-      }}
+      className={`${s.input}${className ? ` ${className}` : ""}`}
+      {...rest}
     />
   );
 }

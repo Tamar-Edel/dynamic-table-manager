@@ -1,10 +1,8 @@
-/**
- * המטרה: להגדיר את כל הגדרות העיצוב וההתנהגות של התצוגה (Display Design).
- * אלו הגדרות שמשפיעות רק על ה-Preview ועל המסך הציבורי, לא על התוכן עצמו.
- */
+// הגדרות טיפוסים לתצורת העיצוב של מסך התצוגה הציבורי.
 export type EmptyStateBehavior = "placeholder" | "hideTable";
 
 export type DesignSettings = {
+  fontFamily: string;
   fontSizePx: number;
   rowHeightPx: number;
   textColor: string;

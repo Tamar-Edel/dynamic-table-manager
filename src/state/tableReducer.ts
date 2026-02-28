@@ -1,13 +1,8 @@
+// מנהל את מצב הטבלה בצורה ריכוזית באמצעות reducer ופעולות טהורות.
 import type { Row } from "../types/row";
 import type { Schedule } from "../types/schedule";
 import type { DesignSettings } from "../types/design";
 
-/**
- * המטרה: להגדיר State אחד ברור לכל המסך.
- * separation:
- * - rows (תוכן)
- * - design (תצוגה)
- */
 export type TableState = {
   tableName: string;
   rows: Row[];
@@ -19,11 +14,12 @@ export type Action =
   | { type: "addRow"; row: Row }
   | { type: "updateRowText"; id: string; text: string }
   | { type: "deleteRow"; id: string }
-  | { type: "duplicateRow"; row: Row } // row כבר מגיע מוכן עם id חדש
+  | { type: "duplicateRow"; afterId: string; row: Row }
   | { type: "setRowSchedule"; id: string; schedule?: Schedule }
   | { type: "reorderRows"; rows: Row[] }
   | { type: "updateDesign"; patch: Partial<DesignSettings> };
 
+// tableReducer מקבל מצב נוכחי + פעולה ומחזיר מצב חדש ללא שינוי ישיר (immutability).
 export function tableReducer(state: TableState, action: Action): TableState {
   switch (action.type) {
     case "setTableName":
@@ -41,8 +37,12 @@ export function tableReducer(state: TableState, action: Action): TableState {
     case "deleteRow":
       return { ...state, rows: state.rows.filter((r) => r.id !== action.id) };
 
-    case "duplicateRow":
-      return { ...state, rows: [...state.rows, action.row] };
+    case "duplicateRow": {
+      const idx = state.rows.findIndex((r) => r.id === action.afterId);
+      const rows = [...state.rows];
+      rows.splice(idx + 1, 0, action.row);
+      return { ...state, rows };
+    }
 
     case "setRowSchedule":
       return {

@@ -1,6 +1,8 @@
+// רכיב UI להצגת טקסט עזר קצר ומתחת לשדות/כותרות.
 import type { ReactNode } from "react";
+import s from "./Hint.module.css";
 
-/** המטרה: טקסט עזר קטן ונגיש */
+// Hint עוטף טקסט הסבר קטן לצורך הבהרת פעולות למשתמש.
 export function Hint(props: { children: ReactNode }) {
-  return <div style={{ fontSize: 12, opacity: 0.75 }}>{props.children}</div>;
+  return <div className={s.hint}>{props.children}</div>;
 }

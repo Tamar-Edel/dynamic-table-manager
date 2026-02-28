@@ -1,39 +1,27 @@
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { Button } from "./Button";
+import s from "./Modal.module.css";
 
-/** המטרה: מודאל פשוט (ל-Schedule ול-Preview) */
 export function Modal(props: { title: string; open: boolean; onClose: () => void; children: ReactNode }) {
+  useEffect(() => {
+    if (!props.open) return;
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") props.onClose();
+    }
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [props.open, props.onClose]);
+
   if (!props.open) return null;
 
   return (
-    <div
-      onClick={props.onClose}
-      style={{
-        position: "fixed",
-        inset: 0,
-        background: "rgba(0,0,0,0.35)",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: 16,
-        zIndex: 50,
-      }}
-    >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        style={{
-          width: "min(720px, 100%)",
-          background: "white",
-          borderRadius: 16,
-          padding: 16,
-          boxShadow: "0 10px 30px rgba(0,0,0,0.2)",
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-          <h2 style={{ margin: 0, fontSize: 18 }}>{props.title}</h2>
-          <Button onClick={props.onClose}>סגור</Button>
+    <div className={s.overlay} role="dialog" aria-modal="true" aria-label={props.title} onClick={props.onClose}>
+      <div className={s.content} onClick={(e) => e.stopPropagation()}>
+        <div className={s.header}>
+          <h2>{props.title}</h2>
+          <Button variant="ghost" onClick={props.onClose} aria-label="Close">&#x2715;</Button>
         </div>
-        <div style={{ marginTop: 12 }}>{props.children}</div>
+        <div className={s.body}>{props.children}</div>
       </div>
     </div>
   );

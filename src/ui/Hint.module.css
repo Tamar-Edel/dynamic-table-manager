@@ -1,0 +1,7 @@
+.hint {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  line-height: var(--line-height);
+  margin-top: 1px;
+  margin-bottom: 1px;
+}

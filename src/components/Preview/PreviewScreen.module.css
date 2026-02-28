@@ -1,0 +1,167 @@
+/* ═══════════════════════════════════════════════════
+   Preview Screen — edge-to-edge inside dark overlay
+   No own background — inherits from PreviewModal
+   ═══════════════════════════════════════════════════ */
+
+.screen {
+  border-radius: 0;
+  overflow: visible;
+  border: none;
+  background: transparent;
+  font-family: var(--preview-font, var(--font-family-display));
+  box-shadow: none;
+}
+
+/* ── Stage — centered, constrained width ── */
+
+.stage {
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+/* ── Table title ── */
+
+.tableTitle {
+  font-family: var(--preview-font, var(--font-family-display));
+  font-size: var(--preview-font-size, 24px);
+  color: var(--preview-text-color, #F5F5F5);
+  letter-spacing: 0.04em;
+  padding-bottom: 16px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  opacity: 0.85;
+}
+
+/* ── Page container — slide & fade on page change ── */
+
+.pageContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  animation: slideFadeIn 500ms ease-out both;
+}
+
+/* ═══════════════════════════════════════════════════
+   Row — clean, spacious, barely-there dividers
+   ═══════════════════════════════════════════════════ */
+
+.rowCard {
+  min-height: var(--preview-row-height, 48px);
+  display: flex;
+  align-items: center;
+  padding: 16px 0;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+  animation: rowReveal 500ms ease-out both;
+}
+
+.rowCard:last-of-type {
+  border-bottom: none;
+}
+
+.rowCard:nth-child(1) { animation-delay: 0ms; }
+.rowCard:nth-child(2) { animation-delay: 60ms; }
+.rowCard:nth-child(3) { animation-delay: 120ms; }
+.rowCard:nth-child(4) { animation-delay: 180ms; }
+.rowCard:nth-child(5) { animation-delay: 240ms; }
+.rowCard:nth-child(6) { animation-delay: 300ms; }
+.rowCard:nth-child(7) { animation-delay: 360ms; }
+.rowCard:nth-child(8) { animation-delay: 420ms; }
+
+.rowText {
+  font-size: var(--preview-font-size, 24px);
+  color: var(--preview-text-color, #F5F5F5);
+  letter-spacing: 0.06em;
+  line-height: 1.6;
+}
+
+.emptyRowText {
+  opacity: 0.15;
+  font-style: italic;
+  font-size: 0.65em;
+  letter-spacing: 0.03em;
+}
+
+/* ── Page indicator ── */
+
+.pageIndicator {
+  padding: 20px 0 0;
+  font-family: var(--font-family);
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.2);
+  text-align: center;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* ═══════════════════════════════════════════════════
+   Empty States
+   ═══════════════════════════════════════════════════ */
+
+.emptyHidden {
+  padding: 64px 32px;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.35);
+  font-size: var(--font-size-sm);
+  line-height: 1.6;
+}
+
+.emptyHiddenSub {
+  font-size: var(--font-size-xs);
+  opacity: 0.5;
+}
+
+.emptyPlaceholder {
+  text-align: center;
+  font-family: var(--font-family-display);
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 80px 32px;
+}
+
+.emptyIcon {
+  font-size: 28px;
+  color: #C5A059;
+  opacity: 0.5;
+  animation: gentlePulse 3s ease-in-out infinite;
+}
+
+.emptyTitle {
+  font-size: 16px;
+  color: #C5A059;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: var(--font-weight-normal);
+}
+
+.emptySub {
+  font-family: var(--font-family);
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.25);
+  letter-spacing: 0.04em;
+}
+
+/* ═══════════════════════════════════════════════════
+   Animations
+   ═══════════════════════════════════════════════════ */
+
+@keyframes slideFadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes rowReveal {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes gentlePulse {
+  0%, 100% { opacity: 0.5; transform: scale(1); }
+  50% { opacity: 0.8; transform: scale(1.04); }
+}

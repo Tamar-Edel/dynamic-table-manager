@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { v4 as uuidv4 } from "uuid";
 import { useTableStore } from "../../state/tableStore";
 import { RowsTable } from "../Table/RowsTable";
@@ -6,15 +6,8 @@ import { Button } from "../../ui/Button";
 import { ScheduleModal } from "../Schedule/ScheduleModal";
 import { DesignPanel } from "../Design/DesignPanel";
 import { PreviewModal } from "../Preview/PreviewModal";
+import s from "./TableManagerPage.module.css";
 
-/**
- * המטרה: המסך הראשי לפי הדרישות:
- * - Heading (שם הטבלה)
- * - טבלה מתחת
- * - + Add Row
- * - Design panel toggle (מוסתר)
- * - Preview button
- */
 export function TableManagerPage() {
   const { state, dispatch } = useTableStore();
 
@@ -22,63 +15,62 @@ export function TableManagerPage() {
   const [previewOpen, setPreviewOpen] = useState(false);
 
   const [scheduleRowId, setScheduleRowId] = useState<string | null>(null);
+  const [newRowId, setNewRowId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (newRowId) setNewRowId(null);
+  }, [newRowId]);
 
   const scheduleRow = useMemo(() => state.rows.find((r) => r.id === scheduleRowId), [state.rows, scheduleRowId]);
 
   return (
-    <div style={{ maxWidth: 980, margin: "0 auto", padding: 16, fontFamily: "system-ui, Arial" }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-        <h1 style={{ margin: 0, fontSize: 22 }}>{state.tableName}</h1>
+    <div className={s.page}>
+      <div className={s.header}>
+        <div>
+          <h1 className={s.title}>{state.tableName}</h1>
+          <p className={s.subtitle}>Manage what appears on the public screen.</p>
+        </div>
 
-        <div style={{ display: "flex", gap: 10 }}>
-          <Button onClick={() => setDesignOpen((v) => !v)}>{designOpen ? "Hide Design" : "Show Design"}</Button>
-          <Button onClick={() => setPreviewOpen(true)}>Preview</Button>
+        <div className={s.headerActions}>
+          <Button onClick={() => setDesignOpen((v) => !v)}>
+            {designOpen ? "Hide Design" : "Design Settings"}
+          </Button>
+          <Button variant="accent" onClick={() => setPreviewOpen(true)}>
+            Preview Screen
+          </Button>
         </div>
       </div>
 
-      <div style={{ marginTop: 12, display: "grid", gridTemplateColumns: designOpen ? "1.6fr 1fr" : "1fr", gap: 12 }}>
+      <div className={designOpen ? s.contentWithDesign : s.content}>
         <div>
           <RowsTable
             rows={state.rows}
             onChangeText={(id, text) => dispatch({ type: "updateRowText", id, text })}
             onClickSchedule={(id) => setScheduleRowId(id)}
             onDelete={(id) => dispatch({ type: "deleteRow", id })}
-            // TS: `onReorder` isn't declared on the RowsTable props, but we still
-            // want to forward this handler for future support. Silence the
-            // type-checker here rather than altering the imported component.
-            // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-            // @ts-ignore
             onReorder={(rows) => dispatch({ type: "reorderRows", rows })}
+            newRowId={newRowId}
             onDuplicate={(id) => {
-             const original = state.rows.find((r) => r.id === id);
-             if (!original) return;
-             dispatch({
-               type: "duplicateRow",
-               row: { ...original, id: uuidv4() },
-             });
+              const original = state.rows.find((r) => r.id === id);
+              if (!original) return;
+              dispatch({
+                type: "duplicateRow",
+                afterId: id,
+                row: { ...original, id: uuidv4() },
+              });
             }}
           />
 
-          {/* דרישה: "+ Add Row" מתחת לשורה האחרונה */}
-          <div style={{ marginTop: 10 }}>
-            <button
-              onClick={() =>
-                dispatch({
-                  type: "addRow",
-                  row: { id: uuidv4(), text: "" },
-                })
-              }
-              style={{
-                background: "transparent",
-                border: "none",
-                color: "#0b5fff",
-                cursor: "pointer",
-                fontWeight: 800,
-              }}
-            >
-              + Add Row
-            </button>
-          </div>
+          <button
+            className={s.addRowBtn}
+            onClick={() => {
+              const id = uuidv4();
+              dispatch({ type: "addRow", row: { id, text: "" } });
+              setNewRowId(id);
+            }}
+          >
+            + Add New Row
+          </button>
         </div>
 
         {designOpen && (
@@ -90,16 +82,18 @@ export function TableManagerPage() {
       </div>
 
       <ScheduleModal
+        key={scheduleRowId ?? "closed"}
         open={!!scheduleRowId}
         onClose={() => setScheduleRowId(null)}
         initial={scheduleRow?.schedule}
+        rowText={scheduleRow?.text}
         onSave={(schedule) => {
           if (!scheduleRowId) return;
           dispatch({ type: "setRowSchedule", id: scheduleRowId, schedule });
         }}
       />
 
-      <PreviewModal open={previewOpen} onClose={() => setPreviewOpen(false)} rows={state.rows} design={state.design} />
+      <PreviewModal open={previewOpen} onClose={() => setPreviewOpen(false)} rows={state.rows} design={state.design} tableName={state.tableName} />
     </div>
   );
 }

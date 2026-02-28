@@ -1,21 +1,74 @@
 import type { DesignSettings } from "../../types/design";
 import { SectionTitle } from "../../ui/SectionTitle";
 import { Input } from "../../ui/Input";
-import { Hint } from "../../ui/Hint";
+import { InfoTip } from "../../ui/InfoTip";
+import s from "./DesignPanel.module.css";
 
-/**
- * המטרה: Design Panel (מוסתר/מתקפל) שמגדיר תצוגה:
- * - Rotation: rowsPerPage + secondsPerPage
- * - Empty state behavior
- * - Font/Row height (בסיסי)
- */
 export function DesignPanel(props: { design: DesignSettings; onChange: (patch: Partial<DesignSettings>) => void }) {
   return (
-    <div style={{ border: "1px solid #eee", borderRadius: 16, padding: 12, background: "#fff" }}>
-      <SectionTitle>Rotation</SectionTitle>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+    <div className={s.panel}>
+      <SectionTitle>Text Appearance</SectionTitle>
+      <div className={s.grid}>
         <div>
-          <Hint>Rows per page</Hint>
+          <InfoTip label="Font family" tip="The typeface used on the public display." />
+          <select
+            className={s.select}
+            value={props.design.fontFamily}
+            onChange={(e) => props.onChange({ fontFamily: e.target.value })}
+          >
+            <option value="'Playfair Display', serif">Playfair Display</option>
+            <option value="system-ui, sans-serif">System (default)</option>
+            <option value="Arial, sans-serif">Arial</option>
+            <option value="Helvetica, sans-serif">Helvetica</option>
+            <option value="Georgia, serif">Georgia</option>
+            <option value="'Times New Roman', serif">Times New Roman</option>
+            <option value="'Courier New', monospace">Courier New</option>
+            <option value="Verdana, sans-serif">Verdana</option>
+            <option value="Tahoma, sans-serif">Tahoma</option>
+          </select>
+        </div>
+        <div>
+          <InfoTip label="Font size (px)" tip="How large the text appears on screen." />
+          <Input
+            type="number"
+            min={12}
+            value={props.design.fontSizePx}
+            onChange={(e) => props.onChange({ fontSizePx: Math.max(12, Number(e.target.value || 12)) })}
+          />
+        </div>
+        <div>
+          <InfoTip label="Row height (px)" tip="The height of each row on the display." />
+          <Input
+            type="number"
+            min={32}
+            value={props.design.rowHeightPx}
+            onChange={(e) => props.onChange({ rowHeightPx: Math.max(32, Number(e.target.value || 32)) })}
+          />
+        </div>
+        <div>
+          <InfoTip label="Text color" tip="Color of the text on the display." />
+          <input
+            type="color"
+            className={s.colorInput}
+            value={props.design.textColor}
+            onChange={(e) => props.onChange({ textColor: e.target.value })}
+          />
+        </div>
+        <div>
+          <InfoTip label="Background" tip="Background color of the display area." />
+          <input
+            type="color"
+            className={s.colorInput}
+            value={props.design.backgroundColor}
+            onChange={(e) => props.onChange({ backgroundColor: e.target.value })}
+          />
+        </div>
+      </div>
+
+      <SectionTitle>Rotation Behavior</SectionTitle>
+      <div className={s.grid}>
+        <div>
+          <InfoTip label="Rows per page" tip="How many rows are visible at once." />
           <Input
             type="number"
             min={1}
@@ -24,7 +77,7 @@ export function DesignPanel(props: { design: DesignSettings; onChange: (patch: P
           />
         </div>
         <div>
-          <Hint>Seconds per page</Hint>
+          <InfoTip label="Seconds per page" tip="How long each page stays before advancing." />
           <Input
             type="number"
             min={1}
@@ -34,49 +87,27 @@ export function DesignPanel(props: { design: DesignSettings; onChange: (patch: P
         </div>
       </div>
 
-      <SectionTitle>Empty state</SectionTitle>
-      <div style={{ display: "flex", gap: 10 }}>
-        <label style={{ display: "flex", gap: 6, alignItems: "center" }}>
+      <SectionTitle>When No Active Rows</SectionTitle>
+      <div className={s.radioGroup}>
+        <label className={s.radioLabel}>
           <input
             type="radio"
             name="empty"
             checked={props.design.emptyStateBehavior === "placeholder"}
             onChange={() => props.onChange({ emptyStateBehavior: "placeholder" })}
           />
-          Placeholder
+          Show placeholder message
         </label>
 
-        <label style={{ display: "flex", gap: 6, alignItems: "center" }}>
+        <label className={s.radioLabel}>
           <input
             type="radio"
             name="empty"
             checked={props.design.emptyStateBehavior === "hideTable"}
             onChange={() => props.onChange({ emptyStateBehavior: "hideTable" })}
           />
-          Hide table
+          Hide the table entirely
         </label>
-      </div>
-
-      <SectionTitle>Visual</SectionTitle>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-        <div>
-          <Hint>Font size (px)</Hint>
-          <Input
-            type="number"
-            min={12}
-            value={props.design.fontSizePx}
-            onChange={(e) => props.onChange({ fontSizePx: Math.max(12, Number(e.target.value || 12)) })}
-          />
-        </div>
-        <div>
-          <Hint>Row height (px)</Hint>
-          <Input
-            type="number"
-            min={32}
-            value={props.design.rowHeightPx}
-            onChange={(e) => props.onChange({ rowHeightPx: Math.max(32, Number(e.target.value || 32)) })}
-          />
-        </div>
       </div>
     </div>
   );

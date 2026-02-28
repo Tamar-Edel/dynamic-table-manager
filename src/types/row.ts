@@ -1,9 +1,6 @@
+// הגדרת טיפוס של שורה בטבלה: מזהה, תוכן ותזמון אופציונלי.
 import type { Schedule } from "./schedule";
 
-/**
- * המטרה: לייצג שורה בטבלה.
- * הערה: schedule אופציונלי.
- */
 export type Row = {
   id: string;
   text: string;

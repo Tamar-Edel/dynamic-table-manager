@@ -1,27 +1,26 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { Row } from "../../types/row";
 import type { DesignSettings } from "../../types/design";
 import { isRowActive } from "../../logic/isRowActive";
 import { getPageCount, slicePage } from "../../logic/rotation";
+import s from "./PreviewScreen.module.css";
 
-/**
- * “טלוויזיה” שמציגה רק active rows ומדפדפת אוטומטית לפי הגדרות rotation
- * המטרה: "מסך ציבורי" שמציג רק שורות פעילות + Rotation.
- * זה החלק שהם הכי אוהבים לראות עובד.
- */
-export function PreviewScreen(props: { rows: Row[]; design: DesignSettings }) {
+export function PreviewScreen(props: { rows: Row[]; design: DesignSettings; tableName: string }) {
   const [pageIndex, setPageIndex] = useState(0);
+  const [now, setNow] = useState(() => new Date());
+  const [fadeKey, setFadeKey] = useState(0);
+  const prevPage = useRef(0);
 
   const activeRows = useMemo(() => {
-    const now = new Date();
     return props.rows.filter((r) => isRowActive(r, now));
-  }, [props.rows]);
+  }, [props.rows, now]);
 
   const pageCount = useMemo(() => getPageCount(activeRows.length, props.design.rowsPerPage), [activeRows.length, props.design.rowsPerPage]);
 
   useEffect(() => {
-    setPageIndex(0);
-  }, [activeRows.length, props.design.rowsPerPage]);
+    const t = window.setInterval(() => setNow(new Date()), 5_000);
+    return () => window.clearInterval(t);
+  }, []);
 
   useEffect(() => {
     if (activeRows.length === 0) return;
@@ -32,36 +31,60 @@ export function PreviewScreen(props: { rows: Row[]; design: DesignSettings }) {
     return () => window.clearInterval(t);
   }, [activeRows.length, props.design.secondsPerPage, pageCount]);
 
+  useEffect(() => {
+    if (pageIndex !== prevPage.current) {
+      setFadeKey((k) => k + 1);
+      prevPage.current = pageIndex;
+    }
+  }, [pageIndex]);
+
   if (activeRows.length === 0) {
-    if (props.design.emptyStateBehavior === "hideTable") return null;
+    if (props.design.emptyStateBehavior === "hideTable") {
+      return (
+        <div className={s.emptyHidden}>
+          The table is currently hidden because no rows are active.
+          <br />
+          <span className={s.emptyHiddenSub}>
+            On the public screen, nothing would be displayed.
+          </span>
+        </div>
+      );
+    }
     return (
-      <div style={{ padding: 20, borderRadius: 16, border: "2px dashed #ddd" }}>
-        אין כרגע שורות פעילות להצגה.
+      <div className={s.emptyPlaceholder}>
+        <span className={s.emptyIcon}>&#x25C7;</span>
+        <span className={s.emptyTitle}>No Active Content</span>
+        <span className={s.emptySub}>Scheduled content will appear here automatically.</span>
       </div>
     );
   }
 
-  const pageRows = slicePage(activeRows, pageIndex, props.design.rowsPerPage);
+  const safePageIndex = pageIndex % pageCount;
+  const pageRows = slicePage(activeRows, safePageIndex, props.design.rowsPerPage);
+
+  const previewVars = {
+    "--preview-font": props.design.fontFamily,
+    "--preview-font-size": `${props.design.fontSizePx}px`,
+    "--preview-text-color": props.design.textColor,
+    "--preview-row-height": `${props.design.rowHeightPx}px`,
+  } as CSSProperties;
 
   return (
-    <div style={{ border: "1px solid #eee", borderRadius: 16, overflow: "hidden" }}>
-      {pageRows.map((r) => (
-        <div
-          key={r.id}
-          style={{
-            height: props.design.rowHeightPx,
-            display: "flex",
-            alignItems: "center",
-            padding: "0 14px",
-            borderBottom: "1px solid #f1f1f1",
-            fontSize: props.design.fontSizePx,
-          }}
-        >
-          {r.text || <span style={{ opacity: 0.6 }}>(Empty)</span>}
+    <div className={s.screen} style={previewVars}>
+      <div className={s.stage}>
+        <div className={s.tableTitle}>{props.tableName}</div>
+        <div className={s.pageContainer} key={fadeKey}>
+          {pageRows.map((r) => (
+            <div key={r.id} className={s.rowCard}>
+              <span className={s.rowText}>
+                {r.text || <span className={s.emptyRowText}>(Empty row)</span>}
+              </span>
+            </div>
+          ))}
         </div>
-      ))}
-      <div style={{ padding: 10, fontSize: 12, opacity: 0.7 }}>
-        Page {pageIndex + 1} / {pageCount}
+        <div className={s.pageIndicator}>
+          Page {safePageIndex + 1} / {pageCount} &middot; {props.design.secondsPerPage}s
+        </div>
       </div>
     </div>
   );

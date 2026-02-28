@@ -1,6 +1,8 @@
+// רכיב UI להצגת כותרת מקטע עקבית בתוך טפסים ופאנלים.
 import type { ReactNode } from "react";
+import s from "./SectionTitle.module.css";
 
-/** המטרה: כותרת אזור קטנה */
+// SectionTitle מדגיש כותרות משנה בצורה אחידה ברחבי הממשק.
 export function SectionTitle(props: { children: ReactNode }) {
-  return <div style={{ fontWeight: 800, margin: "14px 0 8px" }}>{props.children}</div>;
+  return <div className={s.title}>{props.children}</div>;
 }
