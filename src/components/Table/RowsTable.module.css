@@ -3,3 +3,78 @@
   flex-direction: column;
   gap: var(--space-md);
 }
+
+/* ── Empty state ── */
+
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  text-align: center;
+  gap: 12px;
+}
+
+.emptyIcon {
+  font-size: 2.5rem;
+  opacity: 0.4;
+  margin-bottom: 4px;
+}
+
+.emptyTitle {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-text-secondary, rgba(255,255,255,0.6));
+  margin: 0;
+}
+
+.emptySubtext {
+  font-size: 0.875rem;
+  color: var(--color-text-muted, rgba(255,255,255,0.35));
+  margin: 0;
+  max-width: 260px;
+  line-height: 1.5;
+}
+
+.emptyAddButton {
+  margin-top: 8px;
+  background: transparent;
+  border: 1px dashed var(--color-border, rgba(255,255,255,0.15));
+  border-radius: 8px;
+  color: var(--color-text-muted, rgba(255,255,255,0.4));
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding: 8px 20px;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.emptyAddButton:hover {
+  border-color: var(--color-gold, #c9a84c);
+  color: var(--color-gold, #c9a84c);
+}
+
+/* ── Inline +Add Row link below last row ── */
+
+.addRowLink {
+  margin-top: var(--space-xs);
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  padding: var(--space-xs) 0;
+  text-align: center;
+  transition: color var(--duration-micro) var(--ease-standard);
+}
+
+.addRowLink:hover {
+  color: var(--color-primary);
+}
+
+.addRowLink:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}

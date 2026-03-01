@@ -11,9 +11,16 @@ export function RowsTable(props: {
   onDelete: (id: string) => void;
   onReorder: (rows: Row[]) => void;
   onDuplicate: (id: string) => void;
+  onSubmitAndAddNext: (id: string) => void;
+  onAddRow?: () => void;
   newRowId?: string | null;
+  disableDrag?: boolean;
+  isFiltered?: boolean;
+  emptyMessage?: string;
+  emptySubtext?: string;
 }) {
   function handleDragEnd(event: DragEndEvent) {
+    if (props.disableDrag) return;
     const { active, over } = event;
     if (!over) return;
     if (active.id === over.id) return;
@@ -23,6 +30,28 @@ export function RowsTable(props: {
     if (oldIndex === -1 || newIndex === -1) return;
 
     props.onReorder(arrayMove(props.rows, oldIndex, newIndex));
+  }
+
+  if (props.rows.length === 0) {
+    const isFiltered = props.isFiltered ?? false;
+    return (
+      <div className={s.emptyState}>
+        <div className={s.emptyIcon}>&#x1F4CB;</div>
+        <p className={s.emptyTitle}>
+          {isFiltered ? "No rows match this filter" : "No rows yet"}
+        </p>
+        <p className={s.emptySubtext}>
+          {isFiltered
+            ? "Try selecting \"All\" to see every row."
+            : "Click \"+ Add Row\" to get started."}
+        </p>
+        {!isFiltered && props.onAddRow && (
+          <button className={s.emptyAddButton} onClick={props.onAddRow} type="button">
+            + Add Row
+          </button>
+        )}
+      </div>
+    );
   }
 
   return (
@@ -37,11 +66,19 @@ export function RowsTable(props: {
               onClickSchedule={() => props.onClickSchedule(r.id)}
               onDelete={() => props.onDelete(r.id)}
               onDuplicate={() => props.onDuplicate(r.id)}
+              onSubmitAndAddNext={() => props.onSubmitAndAddNext(r.id)}
               initialEditing={r.id === props.newRowId}
+              disableDrag={props.disableDrag}
             />
           ))}
         </SortableContext>
       </DndContext>
+
+      {props.onAddRow && (
+        <button className={s.addRowLink} onClick={props.onAddRow} type="button">
+          + Add Row
+        </button>
+      )}
     </div>
   );
 }

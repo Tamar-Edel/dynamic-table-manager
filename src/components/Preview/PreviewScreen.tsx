@@ -5,11 +5,21 @@ import { isRowActive } from "../../logic/isRowActive";
 import { getPageCount, slicePage } from "../../logic/rotation";
 import s from "./PreviewScreen.module.css";
 
-export function PreviewScreen(props: { rows: Row[]; design: DesignSettings; tableName: string }) {
+export function PreviewScreen(props: {
+  rows: Row[];
+  design: DesignSettings;
+  tableName: string;
+  simulatedTime?: Date;
+}) {
   const [pageIndex, setPageIndex] = useState(0);
-  const [now, setNow] = useState(() => new Date());
+  const [tick, setTick] = useState(0);
   const [fadeKey, setFadeKey] = useState(0);
   const prevPage = useRef(0);
+
+  const now = useMemo(() => {
+    void tick;
+    return props.simulatedTime ?? new Date();
+  }, [props.simulatedTime, tick]);
 
   const activeRows = useMemo(() => {
     return props.rows.filter((r) => isRowActive(r, now));
@@ -18,9 +28,10 @@ export function PreviewScreen(props: { rows: Row[]; design: DesignSettings; tabl
   const pageCount = useMemo(() => getPageCount(activeRows.length, props.design.rowsPerPage), [activeRows.length, props.design.rowsPerPage]);
 
   useEffect(() => {
-    const t = window.setInterval(() => setNow(new Date()), 5_000);
+    if (props.simulatedTime) return;
+    const t = window.setInterval(() => setTick((k) => k + 1), 5_000);
     return () => window.clearInterval(t);
-  }, []);
+  }, [props.simulatedTime]);
 
   useEffect(() => {
     if (activeRows.length === 0) return;
@@ -38,36 +49,43 @@ export function PreviewScreen(props: { rows: Row[]; design: DesignSettings; tabl
     }
   }, [pageIndex]);
 
-  if (activeRows.length === 0) {
-    if (props.design.emptyStateBehavior === "hideTable") {
-      return (
-        <div className={s.emptyHidden}>
-          The table is currently hidden because no rows are active.
-          <br />
-          <span className={s.emptyHiddenSub}>
-            On the public screen, nothing would be displayed.
-          </span>
-        </div>
-      );
-    }
-    return (
-      <div className={s.emptyPlaceholder}>
-        <span className={s.emptyIcon}>&#x25C7;</span>
-        <span className={s.emptyTitle}>No Active Content</span>
-        <span className={s.emptySub}>Scheduled content will appear here automatically.</span>
-      </div>
-    );
-  }
-
-  const safePageIndex = pageIndex % pageCount;
-  const pageRows = slicePage(activeRows, safePageIndex, props.design.rowsPerPage);
-
   const previewVars = {
     "--preview-font": props.design.fontFamily,
     "--preview-font-size": `${props.design.fontSizePx}px`,
     "--preview-text-color": props.design.textColor,
     "--preview-row-height": `${props.design.rowHeightPx}px`,
   } as CSSProperties;
+
+  if (activeRows.length === 0) {
+    return (
+      <div className={s.screen} style={previewVars}>
+        <div className={s.stage}>
+          <div className={s.tableTitle}>{props.tableName}</div>
+          {props.design.emptyStateBehavior === "hideTable" ? (
+            <div className={s.emptyHidden}>
+              The table is currently hidden because no rows are active.
+              <br />
+              <span className={s.emptyHiddenSub}>
+                On the public screen, nothing would be displayed.
+              </span>
+            </div>
+          ) : (
+            <div className={s.emptyPlaceholder}>
+              <span className={s.emptyIcon}>&#x25C7;</span>
+              <span className={s.emptyTitle}>No Active Content</span>
+              <span className={s.emptySub}>Scheduled content will appear here automatically.</span>
+            </div>
+          )}
+          <div className={s.activeCounter}>
+            Showing 0 of {props.rows.length} rows active
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const safePageIndex = pageIndex % pageCount;
+  const pageRows = slicePage(activeRows, safePageIndex, props.design.rowsPerPage);
 
   return (
     <div className={s.screen} style={previewVars}>
@@ -84,6 +102,9 @@ export function PreviewScreen(props: { rows: Row[]; design: DesignSettings; tabl
         </div>
         <div className={s.pageIndicator}>
           Page {safePageIndex + 1} / {pageCount} &middot; {props.design.secondsPerPage}s
+        </div>
+        <div className={s.activeCounter}>
+          Showing {activeRows.length} of {props.rows.length} rows active
         </div>
       </div>
     </div>

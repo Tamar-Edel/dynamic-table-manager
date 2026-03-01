@@ -11,7 +11,7 @@ export type TableState = {
 
 export type Action =
   | { type: "setTableName"; name: string }
-  | { type: "addRow"; row: Row }
+  | { type: "addRow"; row: Row; insertAfterId?: string }
   | { type: "updateRowText"; id: string; text: string }
   | { type: "deleteRow"; id: string }
   | { type: "duplicateRow"; afterId: string; row: Row }
@@ -25,8 +25,15 @@ export function tableReducer(state: TableState, action: Action): TableState {
     case "setTableName":
       return { ...state, tableName: action.name };
 
-    case "addRow":
+    case "addRow": {
+      if (action.insertAfterId) {
+        const idx = state.rows.findIndex((r) => r.id === action.insertAfterId);
+        const rows = [...state.rows];
+        rows.splice(idx + 1, 0, action.row);
+        return { ...state, rows };
+      }
       return { ...state, rows: [...state.rows, action.row] };
+    }
 
     case "updateRowText":
       return {

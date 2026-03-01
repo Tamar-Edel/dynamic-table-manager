@@ -26,6 +26,42 @@
   font-weight: var(--font-weight-bold);
   color: var(--color-text);
   letter-spacing: -0.02em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  border-bottom: 1.5px solid transparent;
+  transition: border-color var(--duration-standard) var(--ease-standard);
+}
+
+.title:hover {
+  border-bottom-color: var(--color-border);
+}
+
+.pencilIcon {
+  font-size: 0.6em;
+  color: var(--color-text-muted);
+  opacity: 0;
+  transition: opacity var(--duration-standard) var(--ease-standard);
+}
+
+.title:hover .pencilIcon {
+  opacity: 1;
+}
+
+.titleInput {
+  margin: 0;
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+  letter-spacing: -0.02em;
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px solid var(--color-primary);
+  padding: 0 0 2px;
+  outline: none;
+  width: 100%;
 }
 
 .subtitle {
@@ -40,54 +76,68 @@
   align-items: center;
 }
 
-/* ── Content area ── */
+/* ── Filter Tabs ── */
 
-.content {
-  margin-top: 0;
+.filterBar {
+  display: flex;
+  gap: 4px;
+  margin-bottom: var(--space-md);
 }
 
-.contentWithDesign {
-  margin-top: 0;
-  display: grid;
-  grid-template-columns: 1.6fr 1fr;
-  gap: var(--space-lg);
-  align-items: start;
-}
-
-/* ── Add Row button ── */
-
-.addRowBtn {
-  margin-top: var(--space-md);
+.filterTab {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border-light);
   background: transparent;
-  border: 1.5px dashed var(--color-border);
-  border-radius: var(--radius-md);
-  color: var(--color-primary);
+  color: var(--color-text-secondary);
   cursor: pointer;
-  font-weight: var(--font-weight-medium);
   font-family: inherit;
-  font-size: var(--font-size-sm);
-  padding: var(--space-sm) var(--space-md);
-  width: 100%;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
   transition:
-    background var(--duration-standard) var(--ease-standard),
-    border-color var(--duration-standard) var(--ease-standard),
-    transform var(--duration-micro) var(--ease-standard),
-    box-shadow var(--duration-standard) var(--ease-standard);
+    background var(--duration-micro) var(--ease-standard),
+    color var(--duration-micro) var(--ease-standard),
+    border-color var(--duration-micro) var(--ease-standard);
 }
 
-.addRowBtn:hover {
-  background: var(--color-primary-soft);
-  border-color: var(--color-primary);
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-xs);
+.filterTab:hover {
+  background: var(--color-bg-hover);
+  color: var(--color-text);
 }
 
-.addRowBtn:active {
-  transform: translateY(1px);
-  box-shadow: none;
-}
-
-.addRowBtn:focus-visible {
+.filterTab:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
+
+.filterTabActive {
+  background: var(--color-primary-soft);
+  color: var(--color-primary-hover);
+  border-color: var(--color-primary);
+}
+
+.filterCount {
+  font-size: 10px;
+  font-weight: var(--font-weight-semibold);
+  background: var(--color-bg-hover);
+  padding: 1px 5px;
+  border-radius: var(--radius-full);
+  line-height: 1.3;
+}
+
+.filterTabActive .filterCount {
+  background: var(--color-primary);
+  color: var(--color-text-on-primary);
+}
+
+.filterNote {
+  margin: 0 0 var(--space-sm);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+
+/* Add Row is only the small link below the list in RowsTable — no duplicate button here */

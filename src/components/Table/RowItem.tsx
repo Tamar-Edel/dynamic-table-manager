@@ -3,6 +3,7 @@ import type { Row } from "../../types/row";
 import { Button } from "../../ui/Button";
 import { CSS } from "@dnd-kit/utilities";
 import { useSortable } from "@dnd-kit/sortable";
+import { isRowActive } from "../../logic/isRowActive";
 import { getRowStatusInfo } from "../../logic/scheduleSummary";
 import s from "./RowItem.module.css";
 
@@ -12,16 +13,30 @@ export function RowItemSortable(props: {
   onClickSchedule: () => void;
   onDelete: () => void;
   onDuplicate: () => void;
+  onSubmitAndAddNext: () => void;
   initialEditing?: boolean;
+  disableDrag?: boolean;
 }) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: props.row.id });
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: props.row.id,
+    disabled: props.disableDrag,
+  });
   const inputRef = useRef<HTMLInputElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(props.initialEditing ?? false);
   const [draftText, setDraftText] = useState(props.row.text);
+  const savingRef = useRef(false);
 
+  const now = new Date();
   const statusInfo = getRowStatusInfo(props.row.schedule);
+  const hasSchedule = !!props.row.schedule;
+  const active = isRowActive(props.row, now);
+  const isInactive = hasSchedule && !active;
+
+  const dotClass =
+    statusInfo.status === "always" ? "alwaysVisible" : statusInfo.status;
+  const statusLabel = statusInfo.label;
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -47,8 +62,11 @@ export function RowItemSortable(props: {
   }
 
   function saveEdit() {
+    if (savingRef.current) return;
+    savingRef.current = true;
     props.onChangeText(draftText);
     setIsEditing(false);
+    savingRef.current = false;
   }
 
   function cancelEdit() {
@@ -56,62 +74,65 @@ export function RowItemSortable(props: {
     setIsEditing(false);
   }
 
-  const badgeText =
-    statusInfo.status === "expired"
-      ? "Expired"
-      : statusInfo.status === "always"
-        ? "Always visible"
-        : `${statusInfo.label} \u00b7 ${statusInfo.summary}`;
-
   return (
     <div
       ref={setNodeRef}
-      className={`${s.card}${isDragging ? ` ${s.dragging}` : ""}`}
+      className={`${s.card}${isDragging ? ` ${s.dragging}` : ""}${menuOpen ? ` ${s.menuOpen}` : ""}`}
       style={{ transform: CSS.Transform.toString(transform), transition }}
     >
       <div className={s.cardTop}>
-        <div
-          {...attributes}
-          {...listeners}
-          className={s.dragHandle}
-          title="Drag to reorder"
-          aria-label="Drag to reorder"
-        />
-        {isEditing ? (
-          <>
-            <input
-              ref={inputRef}
-              className={s.textInput}
-              value={draftText}
-              onChange={(e) => setDraftText(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") saveEdit();
-                if (e.key === "Escape") cancelEdit();
-              }}
-              placeholder="Type row content\u2026"
-            />
-            <div className={s.editActions}>
-              <button className={`${s.iconButton} ${s.iconSave}`} onClick={saveEdit} aria-label="Save changes">
-                <span className={s.tooltip}>Save changes</span>
-                &#x2713;
-              </button>
-              <button className={`${s.iconButton} ${s.iconCancel}`} onClick={cancelEdit} aria-label="Discard changes">
-                <span className={s.tooltip}>Discard changes</span>
-                &#x2715;
-              </button>
-            </div>
-          </>
-        ) : (
-          <span className={s.textDisplay}>
-            {props.row.text || <span className={s.textPlaceholder}>Empty — click Edit to add content</span>}
-          </span>
+        {!props.disableDrag && (
+          <div
+            {...attributes}
+            {...listeners}
+            className={s.dragHandle}
+            title="Drag to reorder"
+            aria-label="Drag to reorder"
+          />
         )}
-      </div>
 
-      <div className={s.cardBottom}>
-        <span className={`${s.badge} ${s[`badge_${statusInfo.status}`]}`}>
-          {badgeText}
-        </span>
+        <div className={`${s.statusDot} ${s[dotClass]}`} title={statusLabel} aria-hidden />
+
+        <div className={s.cardContent}>
+          <div className={`${s.rowTextContent}${isInactive ? ` ${s.inactive}` : ""}`}>
+            {isEditing ? (
+              <input
+                ref={inputRef}
+                className={s.textInput}
+                value={draftText}
+                onChange={(e) => setDraftText(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    saveEdit();
+                  }
+                  if (e.key === "Escape") cancelEdit();
+                }}
+                onBlur={saveEdit}
+                placeholder="Type row content\u2026"
+              />
+            ) : (
+              <span
+                className={s.textDisplay}
+                onClick={startEditing}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => { if (e.key === "Enter") startEditing(); }}
+              >
+                {props.row.text || <span className={s.textPlaceholder}>Empty — click to edit</span>}
+              </span>
+            )}
+          </div>
+
+          <div className={s.summaryLine}>
+            <span className={`${s.badge} ${s[`badge_${statusInfo.status}`]}`}>
+              {statusInfo.label}
+            </span>
+            {props.row.schedule && (
+              <span className={s.scheduleSummary}>{statusInfo.summary}</span>
+            )}
+          </div>
+        </div>
 
         <div className={s.cardActions}>
           <Button onClick={props.onClickSchedule}>
@@ -149,7 +170,7 @@ export function RowItemSortable(props: {
                 <button
                   className={`${s.menuItem} ${s.menuItemDanger}`}
                   onClick={() => {
-                    if (window.confirm("Delete this row? This action cannot be undone.")) {
+                    if (window.confirm("Delete this row?")) {
                       props.onDelete();
                     }
                     setMenuOpen(false);

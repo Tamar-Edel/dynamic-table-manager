@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════
-   Floating Card — slim, elegant, compact
+   Row Card — inline edit, hover actions, status dot
    ═══════════════════════════════════════════════════ */
 
 .card {
@@ -24,7 +24,7 @@
   z-index: 10;
 }
 
-/* ── Top row: handle + input ── */
+/* ── Top row: handle + dot + content + hover actions ── */
 
 .cardTop {
   display: flex;
@@ -77,8 +77,58 @@
   box-shadow: 0 4px 0 var(--color-primary);
 }
 
-.textInput {
+/* ── Status dot ── */
+
+.statusDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.statusDot.active {
+  background: #22c55e;
+  box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.5);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.5); }
+  70%  { box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+}
+
+.statusDot.upcoming {
+  background: #f59e0b;
+}
+
+.statusDot.expired {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.statusDot.alwaysVisible {
+  background: #22c55e;
+  opacity: 0.6;
+}
+
+.rowTextContent {
+  min-width: 0;
+}
+
+.rowTextContent.inactive {
+  opacity: 0.5;
+}
+
+/* ── Content column ── */
+
+.cardContent {
   flex: 1;
+  min-width: 0;
+}
+
+.textInput {
+  width: 100%;
   min-height: 28px;
   padding: 2px 2px;
   border-radius: 0;
@@ -107,7 +157,8 @@
 /* ── Read-only text display ── */
 
 .textDisplay {
-  flex: 1;
+  display: flex;
+  align-items: center;
   min-height: 28px;
   padding: 2px 2px;
   font-family: var(--font-family-display);
@@ -115,8 +166,17 @@
   font-weight: var(--font-weight-medium);
   line-height: var(--line-height-tight);
   color: var(--color-text);
-  display: flex;
-  align-items: center;
+  cursor: text;
+  border-bottom: 1.5px solid transparent;
+  transition: border-color var(--duration-standard) var(--ease-standard);
+}
+
+.textDisplay:hover {
+  border-bottom-color: var(--color-border);
+}
+
+.textInactive {
+  opacity: 0.55;
 }
 
 .textPlaceholder {
@@ -125,103 +185,23 @@
   font-style: italic;
 }
 
-/* ── Icon edit controls with hover tooltips ── */
+/* ── Summary line below text ── */
 
-.editActions {
-  display: flex;
-  gap: 8px;
-  flex-shrink: 0;
-  margin-left: 4px;
-}
-
-.iconButton {
-  position: relative;
-  width: 28px;
-  height: 28px;
-  border-radius: var(--radius-sm);
-  border: 1px solid transparent;
-  background: transparent;
-  cursor: pointer;
-  font-size: 16px;
+.summaryLine {
   display: flex;
   align-items: center;
-  justify-content: center;
-  line-height: 1;
-  transition:
-    background var(--duration-micro) var(--ease-standard),
-    color var(--duration-micro) var(--ease-standard);
-}
-
-.iconButton:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
-}
-
-.iconSave {
-  color: var(--color-success);
-}
-
-.iconSave:hover {
-  background: var(--color-success-bg);
-}
-
-.iconCancel {
-  color: var(--color-text-secondary);
-}
-
-.iconCancel:hover {
-  background: var(--color-bg-hover);
-  color: var(--color-text);
-}
-
-/* ── Tooltip (cloud label) ── */
-
-.tooltip {
-  position: absolute;
-  bottom: calc(100% + 6px);
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 6px 8px;
-  background: #2C2C2C;
-  color: #FFFFFF;
-  font-family: var(--font-family);
-  font-size: 12px;
-  font-weight: var(--font-weight-normal);
-  line-height: 1;
-  white-space: nowrap;
-  border-radius: 6px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 180ms var(--ease-standard);
-}
-
-.iconButton:hover .tooltip {
-  opacity: 1;
-}
-
-/* ── Bottom row: badge + actions ── */
-
-.cardBottom {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px;
-  margin-top: 4px;
-  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin-top: 2px;
 }
 
 .badge {
   display: inline-flex;
   align-items: center;
   border-radius: var(--radius-full);
-  padding: 2px 8px;
-  font-size: 10px;
+  padding: 1px 6px;
+  font-size: 9px;
   font-weight: var(--font-weight-medium);
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 100%;
   letter-spacing: 0.02em;
 }
 
@@ -245,12 +225,48 @@
   color: var(--color-status-always);
 }
 
-/* ── Actions ── */
+.summaryText {
+  font-size: 10px;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.scheduleSummary {
+  font-size: 0.75rem;
+  color: var(--color-text-muted, rgba(255, 255, 255, 0.4));
+  margin-top: 2px;
+  line-height: 1.3;
+}
+
+/* ── Actions — visible on hover only ── */
 
 .cardActions {
   display: flex;
   align-items: center;
   gap: 3px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 2;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+.card:hover .cardActions,
+.card:focus-within .cardActions {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.card.menuOpen .cardActions {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.menuOpen {
+  /* Hook for keeping actions visible when dropdown is open */
 }
 
 /* ── 3-dot menu ── */
