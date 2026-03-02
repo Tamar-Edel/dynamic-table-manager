@@ -1,8 +1,8 @@
-// לוגיקה עסקית לבדיקת נראות שורה בזמן נתון לפי תאריכים, שעות וחזרתיות.
+// Business logic for determining row visibility at a given time based on dates, times, and recurrence.
 import type { Row } from "../types/row";
 import { isScheduleActiveAt } from "./scheduleValidation";
 
-// מחזיר האם שורה פעילה כעת בהתאם לכללי התזמון שהוגדרו עליה.
+// Returns whether the row is currently active according to its schedule rules.
 export function isRowActive(row: Row, now: Date): boolean {
   const s = row.schedule;
   if (!s) return true;

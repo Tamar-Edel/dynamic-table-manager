@@ -1,21 +1,11 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import type { DesignSettings } from "../../types/design";
+import { DEFAULT_DESIGN } from "../../types/design";
 import { SectionTitle } from "../../ui/SectionTitle";
 import { Input } from "../../ui/Input";
 import { InfoTip } from "../../ui/InfoTip";
 import s from "./DesignPanel.module.css";
-
-export const DEFAULT_DESIGN: DesignSettings = {
-  fontFamily: "'Playfair Display', serif",
-  fontSizePx: 24,
-  rowHeightPx: 48,
-  textColor: "#F5F5F5",
-  backgroundColor: "#1A1A1A",
-  rowsPerPage: 5,
-  secondsPerPage: 6,
-  emptyStateBehavior: "placeholder",
-};
 
 const CLAMP = {
   fontSizePx: { min: 8, max: 72 },

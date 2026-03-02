@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useReducer } from "react";
+import { useEffect, useMemo, useReducer } from "react";
 import { tableReducer, type TableState } from "./tableReducer";
 
 const STORAGE_KEY = "dynamicTableManager_state";
@@ -44,16 +44,5 @@ export function useTableStore() {
     }
   }, [state]);
 
-  const resetToDefaults = useCallback(() => {
-    try {
-      localStorage.removeItem(STORAGE_KEY);
-    } catch {
-      // Ignore storage errors.
-    }
-    dispatch({ type: "setTableName", name: defaultState.tableName });
-    dispatch({ type: "reorderRows", rows: [] });
-    dispatch({ type: "updateDesign", patch: defaultState.design });
-  }, [defaultState, dispatch]);
-
-  return { state, dispatch, resetToDefaults };
+  return { state, dispatch };
 }

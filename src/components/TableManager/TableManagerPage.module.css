@@ -4,8 +4,25 @@
 
 .page {
   max-width: 900px;
-  margin: 40px auto;
-  padding: 0 var(--space-lg);
+  margin: 0 auto;
+  padding: 40px var(--space-lg) 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ── Sticky header (context preservation) ── */
+
+.stickyHeader {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--color-bg-page, #0f0f0f);
+  padding-bottom: var(--space-md);
+  margin-bottom: 0;
+  box-shadow: 0 1px 0 var(--color-border-light, rgba(255,255,255,0.06));
 }
 
 /* ── Header ── */
@@ -17,6 +34,75 @@
   gap: var(--space-md);
   flex-wrap: wrap;
   margin-bottom: var(--space-lg);
+}
+
+.titleRow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.titleMenuWrap {
+  position: relative;
+}
+
+.titleMenuBtn {
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background var(--duration-micro) var(--ease-standard), color var(--duration-micro) var(--ease-standard);
+}
+
+.titleMenuBtn:hover {
+  background: var(--color-bg-hover);
+  color: var(--color-text-secondary);
+}
+
+.titleMenuBtn:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.titleMenuDropdown {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 4px);
+  min-width: 160px;
+  background: var(--color-bg-surface);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-dropdown);
+  z-index: 30;
+  padding: 4px 0;
+}
+
+.titleMenuItem {
+  width: 100%;
+  padding: 6px var(--space-md);
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: var(--font-size-xs);
+  text-align: left;
+  color: var(--color-text);
+  transition: background var(--duration-micro) var(--ease-standard);
+}
+
+.titleMenuItem:hover {
+  background: var(--color-bg-hover);
+}
+
+.titleMenuItem:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
 }
 
 .title {
@@ -140,4 +226,13 @@
   font-style: italic;
 }
 
-/* Add Row is only the small link below the list in RowsTable — no duplicate button here */
+.mainContent {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 80px;
+}
+
+/* Add Row is the small link below the list in RowsTable (sticky at bottom of mainContent) */

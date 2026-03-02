@@ -64,15 +64,16 @@
   color: #fff;
 }
 
-/* Warning banner when simulating a non-current time */
+/* Info banner when simulating — distinct from error state */
 .simulatingBanner {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 7px 20px;
-  background: rgba(217, 119, 6, 0.2);
-  border-bottom: 1px solid rgba(217, 119, 6, 0.4);
-  color: #fbbf24;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 20px;
+  background: rgba(59, 130, 246, 0.15);
+  border-bottom: 1px solid rgba(59, 130, 246, 0.3);
+  color: #93c5fd;
   font-size: 0.8rem;
   font-weight: 500;
   position: relative;
@@ -81,4 +82,55 @@
 
 .simulatingBanner .icon {
   font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.bannerContent {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.bannerPreviewing {
+  font-weight: 600;
+}
+
+.bannerMessage {
+  opacity: 0.95;
+}
+
+.bannerResetBtn {
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 6px;
+  color: #e0f2fe;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 6px 14px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.bannerResetBtn:hover {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.timeToggle {
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.75rem;
+  cursor: pointer;
+  padding: 2px 4px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+}
+
+.timeToggle:hover {
+  color: rgba(255, 255, 255, 0.8);
 }

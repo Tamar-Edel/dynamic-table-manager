@@ -1,7 +1,8 @@
-// מנהל את מצב הטבלה בצורה ריכוזית באמצעות reducer ופעולות טהורות.
+// Manages table state centrally via a reducer and pure actions.
 import type { Row } from "../types/row";
 import type { Schedule } from "../types/schedule";
 import type { DesignSettings } from "../types/design";
+import { DEFAULT_DESIGN } from "../types/design";
 
 export type TableState = {
   tableName: string;
@@ -17,9 +18,11 @@ export type Action =
   | { type: "duplicateRow"; afterId: string; row: Row }
   | { type: "setRowSchedule"; id: string; schedule?: Schedule }
   | { type: "reorderRows"; rows: Row[] }
-  | { type: "updateDesign"; patch: Partial<DesignSettings> };
+  | { type: "updateDesign"; patch: Partial<DesignSettings> }
+  | { type: "clearAllRows" }
+  | { type: "resetDesign" };
 
-// tableReducer מקבל מצב נוכחי + פעולה ומחזיר מצב חדש ללא שינוי ישיר (immutability).
+// tableReducer takes current state and an action and returns new state without mutating (immutability).
 export function tableReducer(state: TableState, action: Action): TableState {
   switch (action.type) {
     case "setTableName":
@@ -62,6 +65,12 @@ export function tableReducer(state: TableState, action: Action): TableState {
 
     case "updateDesign":
       return { ...state, design: { ...state.design, ...action.patch } };
+
+    case "clearAllRows":
+      return { ...state, rows: [] };
+
+    case "resetDesign":
+      return { ...state, design: { ...DEFAULT_DESIGN } };
 
     default:
       return state;

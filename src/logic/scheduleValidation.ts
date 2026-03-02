@@ -1,4 +1,4 @@
-// מקור אמת יחיד לכללי תזמון: ולידציה, חישוב סטטוס, אקטיביות וחיזוי מופעים.
+// Single source of truth for schedule rules: validation, status calculation, active state, and occurrence prediction.
 import type { RepeatMode, Schedule, ScheduleType } from "../types/schedule";
 import { toMinutes } from "./time";
 
@@ -80,7 +80,7 @@ function timeMatchesNow(schedule: Schedule, now: Date): boolean {
   return nowMinutes >= toMinutes(schedule.timeRange.from) && nowMinutes < toMinutes(schedule.timeRange.to);
 }
 
-// בודק תקינות טיוטת תזמון ומחזיר רשימת שגיאות ברורות למשתמש.
+// Validates a schedule draft and returns a list of clear error messages for the user.
 export function validateScheduleDraft(draft: ScheduleDraft, now: Date = new Date()): string[] {
   const errors: string[] = [];
   const today = startOfDay(now);
@@ -141,7 +141,7 @@ export function validateScheduleDraft(draft: ScheduleDraft, now: Date = new Date
   return errors;
 }
 
-// בונה אובייקט Schedule תקין מתוך טיוטת טופס מאומתת.
+// Builds a valid Schedule object from a validated form draft.
 export function buildScheduleFromDraft(draft: ScheduleDraft): Schedule {
   const repeat =
     draft.scheduleType === "recurring" && draft.repeatMode
@@ -162,14 +162,14 @@ export function buildScheduleFromDraft(draft: ScheduleDraft): Schedule {
   };
 }
 
-// מחזיר האם התזמון פעיל ברגע נתון לפי אותם חוקים שמשמשים את ה-Preview.
+// Returns whether the schedule is active at the given moment using the same rules as the Preview.
 export function isScheduleActiveAt(schedule: Schedule, now: Date): boolean {
   if (!isWithinDateRange(schedule, now)) return false;
   if (!repeatMatchesToday(schedule, now)) return false;
   return timeMatchesNow(schedule, now);
 }
 
-// מחזיר סטטוס מוצרי פשוט לתצוגה: פעיל עכשיו / עתידי / פג תוקף.
+// Returns a simple display status: active now / upcoming / expired.
 export function getScheduleStatus(schedule: Schedule, now: Date): ScheduleStatus {
   if (isScheduleActiveAt(schedule, now)) return "active";
   const today = startOfDay(now);
@@ -180,7 +180,7 @@ export function getScheduleStatus(schedule: Schedule, now: Date): ScheduleStatus
   return "upcoming";
 }
 
-// מייצר את N המופעים הבאים (ברזולוציית יום) עבור תצוגה ידידותית למשתמש.
+// Produces the next N occurrences (at day resolution) for user-friendly display.
 export function getNextOccurrences(schedule: Schedule, now: Date, limit = 5): string[] {
   if (limit <= 0) return [];
   const start = parseDateLocal(schedule.dateFrom);

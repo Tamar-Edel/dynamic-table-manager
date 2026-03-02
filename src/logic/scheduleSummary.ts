@@ -5,7 +5,7 @@ const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 function formatDateHuman(dateStr: string): string {
   const d = new Date(dateStr + "T00:00");
-  return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 }
 
 function repeatLabel(schedule: Schedule): string {
@@ -39,14 +39,16 @@ export function scheduleSummary(schedule?: Schedule): string {
   if (schedule.scheduleType === "oneTime") {
     const datePart =
       schedule.dateTo && schedule.dateTo !== schedule.dateFrom
-        ? `${formatDateHuman(schedule.dateFrom)} to ${formatDateHuman(schedule.dateTo)}`
+        ? `${formatDateHuman(schedule.dateFrom)} – ${formatDateHuman(schedule.dateTo)}`
         : formatDateHuman(schedule.dateFrom);
     return [datePart, timePart].filter(Boolean).join(" \u00b7 ");
   }
 
   const parts = [repeatLabel(schedule), timePart].filter(Boolean);
   if (schedule.dateTo) {
-    parts.push(`until ${formatDateHuman(schedule.dateTo)}`);
+    parts.push(`${formatDateHuman(schedule.dateFrom)} – ${formatDateHuman(schedule.dateTo)}`);
+  } else {
+    parts.push(`from ${formatDateHuman(schedule.dateFrom)}`);
   }
   return parts.join(" \u00b7 ");
 }
@@ -57,18 +59,18 @@ export type RowStatusInfo = {
   summary: string;
 };
 
-export function getRowStatusInfo(schedule?: Schedule): RowStatusInfo {
+export function getRowStatusInfo(schedule?: Schedule, now: Date = new Date()): RowStatusInfo {
   if (!schedule) {
     return { label: "Always visible", status: "always", summary: "Always visible" };
   }
-  const status = getScheduleStatus(schedule, new Date());
+  const status = getScheduleStatus(schedule, now);
   const summary = scheduleSummary(schedule);
   switch (status) {
     case "active":
       return { label: "Active now", status: "active", summary };
     case "upcoming":
-      return { label: "Upcoming", status: "upcoming", summary };
+      return { label: "Before", status: "upcoming", summary };
     case "expired":
-      return { label: "Expired", status: "expired", summary };
+      return { label: "After", status: "expired", summary };
   }
 }

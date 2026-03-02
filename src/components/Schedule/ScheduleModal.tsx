@@ -256,7 +256,7 @@ export function ScheduleModal(props: {
       <div className={s.summaryBox}>
         <Hint>Summary: {summary}</Hint>
         <span className={`${s.status} ${statusText === "active" ? s.statusActive : statusText === "expired" ? s.statusExpired : s.statusUpcoming}`}>
-          {statusText === "active" ? "Active now" : statusText === "expired" ? "Expired" : "Upcoming"}
+          {statusText === "active" ? "Active now" : statusText === "expired" ? "After" : "Before"}
         </span>
       </div>
 

@@ -25,7 +25,12 @@ export function PreviewScreen(props: {
     return props.rows.filter((r) => isRowActive(r, now));
   }, [props.rows, now]);
 
-  const pageCount = useMemo(() => getPageCount(activeRows.length, props.design.rowsPerPage), [activeRows.length, props.design.rowsPerPage]);
+  const rowsToDisplay = useMemo(() => {
+    if (activeRows.length === 1 && activeRows[0].text.trim() === "") return [];
+    return activeRows;
+  }, [activeRows]);
+
+  const pageCount = useMemo(() => getPageCount(rowsToDisplay.length, props.design.rowsPerPage), [rowsToDisplay.length, props.design.rowsPerPage]);
 
   useEffect(() => {
     if (props.simulatedTime) return;
@@ -34,13 +39,13 @@ export function PreviewScreen(props: {
   }, [props.simulatedTime]);
 
   useEffect(() => {
-    if (activeRows.length === 0) return;
+    if (rowsToDisplay.length === 0) return;
     const ms = Math.max(1, props.design.secondsPerPage) * 1000;
     const t = window.setInterval(() => {
       setPageIndex((p) => (p + 1) % pageCount);
     }, ms);
     return () => window.clearInterval(t);
-  }, [activeRows.length, props.design.secondsPerPage, pageCount]);
+  }, [rowsToDisplay.length, props.design.secondsPerPage, pageCount]);
 
   useEffect(() => {
     if (pageIndex !== prevPage.current) {
@@ -56,7 +61,7 @@ export function PreviewScreen(props: {
     "--preview-row-height": `${props.design.rowHeightPx}px`,
   } as CSSProperties;
 
-  if (activeRows.length === 0) {
+  if (rowsToDisplay.length === 0) {
     return (
       <div className={s.screen} style={previewVars}>
         <div className={s.stage}>
@@ -72,12 +77,12 @@ export function PreviewScreen(props: {
           ) : (
             <div className={s.emptyPlaceholder}>
               <span className={s.emptyIcon}>&#x25C7;</span>
-              <span className={s.emptyTitle}>No Active Content</span>
-              <span className={s.emptySub}>Scheduled content will appear here automatically.</span>
+              <span className={s.emptyTitle}>No active rows at this time.</span>
+              <span className={s.emptySub}>Adjust scheduling or preview a different date.</span>
             </div>
           )}
           <div className={s.activeCounter}>
-            Showing 0 of {props.rows.length} rows active
+            Showing 0 of {props.rows.length} row{props.rows.length !== 1 ? "s" : ""} active
           </div>
         </div>
       </div>
@@ -85,7 +90,7 @@ export function PreviewScreen(props: {
   }
 
   const safePageIndex = pageIndex % pageCount;
-  const pageRows = slicePage(activeRows, safePageIndex, props.design.rowsPerPage);
+  const pageRows = slicePage(rowsToDisplay, safePageIndex, props.design.rowsPerPage);
 
   return (
     <div className={s.screen} style={previewVars}>
@@ -104,7 +109,7 @@ export function PreviewScreen(props: {
           Page {safePageIndex + 1} / {pageCount} &middot; {props.design.secondsPerPage}s
         </div>
         <div className={s.activeCounter}>
-          Showing {activeRows.length} of {props.rows.length} rows active
+          Showing {rowsToDisplay.length} of {props.rows.length} rows active
         </div>
       </div>
     </div>

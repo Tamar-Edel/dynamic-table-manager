@@ -1,4 +1,4 @@
-// הגדרות טיפוסים למנגנון התזמון (סוג תזמון, תאריכים, שעות וחזרתיות).
+// Type definitions for the scheduling mechanism (schedule type, dates, times, and recurrence).
 export type ScheduleType = "oneTime" | "recurring";
 export type RepeatMode = "daily" | "weekly" | "monthly";
 
@@ -14,6 +14,6 @@ export type Schedule = {
   repeat?: {
     mode: RepeatMode;
     weekdays?: number[]; // weekly only: 0=Sunday ... 6=Saturday
-    dayOfMonth?: number; // monthly only: 1..31 (חודשים ללא יום כזה מדלגים)
+    dayOfMonth?: number; // monthly only: 1..31 (months without that day are skipped)
   };
 };

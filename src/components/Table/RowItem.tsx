@@ -16,6 +16,9 @@ export function RowItemSortable(props: {
   onSubmitAndAddNext: () => void;
   initialEditing?: boolean;
   disableDrag?: boolean;
+  isLastRow?: boolean;
+  menuOpensUp?: boolean;
+  refCallback?: (el: HTMLDivElement | null) => void;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: props.row.id,
@@ -29,14 +32,24 @@ export function RowItemSortable(props: {
   const savingRef = useRef(false);
 
   const now = new Date();
-  const statusInfo = getRowStatusInfo(props.row.schedule);
+  const statusInfo = getRowStatusInfo(props.row.schedule, now);
   const hasSchedule = !!props.row.schedule;
   const active = isRowActive(props.row, now);
   const isInactive = hasSchedule && !active;
 
+  const displayStatus = statusInfo.status;
+  const displayLabel = statusInfo.label;
+
   const dotClass =
-    statusInfo.status === "always" ? "alwaysVisible" : statusInfo.status;
-  const statusLabel = statusInfo.label;
+    displayStatus === "always" ? "alwaysVisible" : displayStatus;
+  const statusTooltip =
+    displayStatus === "active"
+      ? "This row is currently visible on the display."
+      : displayStatus === "upcoming"
+        ? "This row is scheduled to appear in the future."
+        : displayStatus === "expired"
+          ? "This row's schedule has ended."
+          : "No schedule set — always shown.";
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -74,9 +87,14 @@ export function RowItemSortable(props: {
     setIsEditing(false);
   }
 
+  const mergeRef = (node: HTMLDivElement | null) => {
+    setNodeRef(node);
+    props.refCallback?.(node);
+  };
+
   return (
     <div
-      ref={setNodeRef}
+      ref={mergeRef}
       className={`${s.card}${isDragging ? ` ${s.dragging}` : ""}${menuOpen ? ` ${s.menuOpen}` : ""}`}
       style={{ transform: CSS.Transform.toString(transform), transition }}
     >
@@ -91,7 +109,7 @@ export function RowItemSortable(props: {
           />
         )}
 
-        <div className={`${s.statusDot} ${s[dotClass]}`} title={statusLabel} aria-hidden />
+        <div className={`${s.statusDot} ${s[dotClass]}`} title={statusTooltip} aria-hidden />
 
         <div className={s.cardContent}>
           <div className={`${s.rowTextContent}${isInactive ? ` ${s.inactive}` : ""}`}>
@@ -104,7 +122,16 @@ export function RowItemSortable(props: {
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
                     e.preventDefault();
-                    saveEdit();
+                    if (props.isLastRow) {
+                      if (savingRef.current) return;
+                      savingRef.current = true;
+                      props.onChangeText(draftText);
+                      setIsEditing(false);
+                      savingRef.current = false;
+                      props.onSubmitAndAddNext();
+                    } else {
+                      saveEdit();
+                    }
                   }
                   if (e.key === "Escape") cancelEdit();
                 }}
@@ -112,21 +139,15 @@ export function RowItemSortable(props: {
                 placeholder="Type row content\u2026"
               />
             ) : (
-              <span
-                className={s.textDisplay}
-                onClick={startEditing}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => { if (e.key === "Enter") startEditing(); }}
-              >
-                {props.row.text || <span className={s.textPlaceholder}>Empty — click to edit</span>}
+              <span className={s.textDisplay}>
+                {props.row.text || <span className={s.textPlaceholder}>Empty</span>}
               </span>
             )}
           </div>
 
           <div className={s.summaryLine}>
-            <span className={`${s.badge} ${s[`badge_${statusInfo.status}`]}`}>
-              {statusInfo.label}
+            <span className={`${s.badge} ${s[`badge_${displayStatus}`]}`}>
+              {displayLabel}
             </span>
             {props.row.schedule && (
               <span className={s.scheduleSummary}>{statusInfo.summary}</span>
@@ -148,7 +169,7 @@ export function RowItemSortable(props: {
               &#x22EF;
             </button>
             {menuOpen && (
-              <div className={s.menuDropdown}>
+              <div className={`${s.menuDropdown}${props.menuOpensUp ? ` ${s.menuDropdownUp}` : ""}`}>
                 <button
                   className={s.menuItem}
                   onClick={() => {

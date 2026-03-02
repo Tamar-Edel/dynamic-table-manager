@@ -317,6 +317,11 @@
   animation: dropIn var(--duration-standard) var(--ease-entrance);
 }
 
+.menuDropdownUp {
+  top: auto;
+  bottom: calc(100% + 4px);
+}
+
 .menuItem {
   width: 100%;
   padding: 5px var(--space-md);
